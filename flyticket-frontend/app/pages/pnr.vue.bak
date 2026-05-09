@@ -1,0 +1,173 @@
+<template>
+  <div class="min-h-screen py-8 px-4 bg-slate-50">        
+    <div v-if="searchResults === null" class="h-[75vh] flex items-center justify-center -translate-y-4">        
+      <div class="max-w-md w-full mx-4 sm:mx-auto bg-white rounded-2xl shadow-xl border border-slate-100 p-8">
+
+        <div class="text-center mb-8">
+          <div class="inline-flex items-center justify-center h-16 w-16 rounded-full bg-brand-red bg-opacity-10 text-brand-red mb-4">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+          </div>
+          <h2 class="text-3xl font-extrabold text-brand-blue">{{ $t('pnr.title') }}</h2>    
+          <p class="text-slate-500 mt-2 text-sm px-2">
+            {{ $t('pnr.desc') }}
+          </p>
+        </div>
+
+        <form @submit.prevent="handlePnrSearch" class="space-y-6">
+          <div class="text-left">
+            <label class="block text-sm font-bold text-slate-700 mb-2">
+              {{ $t('pnr.pnrLabel') }}
+            </label>
+            <input
+              v-model="pnrForm.pnr"
+              type="text"
+              :placeholder="$t('pnr.pnrPlaceholder')"
+              class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-transparent transition text-lg uppercase shadow-inner bg-slate-50"
+              required
+              minlength="6"
+              maxlength="6"
+            />
+          </div>
+
+          <div class="text-left">
+            <label class="block text-sm font-bold text-slate-700 mb-2">
+              {{ $t('pnr.surnameLabel') }}
+            </label>
+            <input
+              v-model="pnrForm.surname"
+              type="text"
+              :placeholder="$t('pnr.surnamePlaceholder')"
+              class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-transparent transition text-lg uppercase shadow-inner bg-slate-50"
+              required
+            />
+          </div>
+
+          <button
+            type="submit"
+            :disabled="isLoading"
+            class="w-full bg-brand-blue text-white font-bold text-lg rounded-xl py-3.5 hover:bg-blue-800 transition shadow hover:shadow-lg mt-4 flex justify-center items-center disabled:opacity-70 disabled:cursor-not-allowed"
+          >
+            <span v-if="!isLoading">{{ $t('pnr.findTicket') }}</span>
+            <svg v-else class="animate-spin h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Search Results -->
+    <div v-else class="max-w-4xl mx-auto">
+      <button @click="resetSearch" class="mb-4 text-brand-blue font-medium hover:text-blue-800 flex items-center gap-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+        {{ $t('pnr.backButton') || 'Yeni Ara' }}
+      </button>
+
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-8">
+        <div class="text-center mb-8">
+          <div class="inline-flex items-center justify-center h-12 w-12 rounded-full bg-green-100 text-green-600 mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+          </div>
+          <h2 class="text-2xl font-bold text-slate-800">Biletler Bulundu</h2>
+          <p class="text-slate-500 mt-2">PNR: <span class="font-bold text-brand-red">{{ searchResults.pnr }}</span> | {{ searchResults.tickets.length }} Yolcu</p>
+        </div>
+
+        <!-- Tickets List -->
+        <div class="space-y-4">
+          <div v-for="(ticket, index) in searchResults.tickets" :key="ticket._id" class="border border-slate-200 rounded-lg p-4 hover:shadow-md transition">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <p class="text-xs font-semibold text-slate-500">YOLCU {{ index + 1 }}</p>
+                <p class="font-bold text-slate-800 text-lg">{{ ticket.passenger_name }} {{ ticket.passenger_surname }}</p>
+                <p class="text-sm text-slate-600">{{ ticket.passenger_email }}</p>
+              </div>
+              <div class="sm:text-right">
+                <p class="text-xs font-semibold text-slate-500">KOLTUK / FİYAT</p>
+                <p class="font-bold text-lg text-slate-800">{{ ticket.seat_number }} / {{ ticket.final_price }} ₺</p>
+                <p class="text-sm text-brand-blue">Bilet: {{ ticket.ticket_id }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flight Info -->
+        <div v-if="searchResults.tickets.length > 0 && searchResults.tickets[0].flight_id" class="mt-8 pt-8 border-t border-slate-200">
+          <h3 class="font-bold text-slate-800 mb-4">Uçuş Detayları</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+            <div>
+              <p class="text-xs font-semibold text-slate-500">KALKIŞ</p>
+              <p class="font-bold text-lg text-slate-800">{{ searchResults.tickets[0].flight_id.from_city?.city_name }}</p>
+              <p class="text-sm text-slate-600">{{ new Date(searchResults.tickets[0].flight_id.departure_time).toLocaleDateString('tr-TR') }}</p>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-slate-500">VARLIŞ</p>
+              <p class="font-bold text-lg text-slate-800">{{ searchResults.tickets[0].flight_id.to_city?.city_name }}</p>
+              <p class="text-sm text-slate-600">{{ new Date(searchResults.tickets[0].flight_id.arrival_time).toLocaleDateString('tr-TR') }}</p>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-slate-500">TOPLAM ÖDEME</p>
+              <p class="font-bold text-lg text-brand-red">{{ searchResults.tickets.reduce((sum, t) => sum + t.final_price, 0) }} ₺</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+
+const router = useRouter()
+const route = useRoute()
+const { $t } = useNuxtApp()
+
+useHead({
+  title: 'Bilet Sorgulama - FlyTicket'
+})
+
+const isLoading = ref(false)
+const searchResults = ref(null)
+const pnrForm = ref({
+  pnr: route.query.pnr || '',
+  surname: route.query.surname || ''
+})
+
+// If prefilled from booking page, auto-search
+if (pnrForm.value.pnr && pnrForm.value.surname) {
+  handlePnrSearch()
+}
+
+const handlePnrSearch = async () => {
+  if (!pnrForm.value.pnr || !pnrForm.value.surname) {
+    alert('Lütfen PNR ve Soyadı giriniz')
+    return
+  }
+
+  isLoading.value = true
+  searchResults.value = null
+
+  try {
+    const response = await fetch(`http://localhost:5000/api/tickets/search?pnr=${pnrForm.value.pnr.toUpperCase()}&surname=${pnrForm.value.surname}`)
+    const result = await response.json()
+
+    if (!response.ok) {
+      alert(`Hata: ${result.message}`)
+      isLoading.value = false
+      return
+    }
+
+    searchResults.value = result
+    isLoading.value = false
+  } catch (err) {
+    console.error('Search error:', err)
+    alert('Arama sırasında hata oluştu. Lütfen tekrar deneyin.')
+    isLoading.value = false
+  }
+}
+
+const resetSearch = () => {
+  searchResults.value = null
+  pnrForm.value.pnr = ''
+  pnrForm.value.surname = ''
+}
+</script>

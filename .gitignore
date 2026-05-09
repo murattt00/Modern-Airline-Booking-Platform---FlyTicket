@@ -1,0 +1,29 @@
+# ========================
+# Genel (Kök) Ayarlar
+# ========================
+node_modules/
+.DS_Store
+.idea/
+.vscode/
+
+# ========================
+# FlyTicket Backend (Node.js)
+# ========================
+flyticket-backend/node_modules/
+flyticket-backend/.env
+flyticket-backend/logs/
+flyticket-backend/*.log
+
+# ========================
+# FlyTicket Frontend (Nuxt 3)
+# ========================
+flyticket-frontend/node_modules/
+flyticket-frontend/.output/
+flyticket-frontend/.data/
+flyticket-frontend/.nuxt/
+flyticket-frontend/.nitro/
+flyticket-frontend/.cache/
+flyticket-frontend/dist/
+flyticket-frontend/.env
+flyticket-frontend/.env.*
+!flyticket-frontend/.env.example
