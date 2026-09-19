@@ -1,107 +1,123 @@
-# ✈️ FlyTicket - Modern Airline Booking Platform
+# ✈️ FlyTicket — Modern Airline Booking & Flight Management Platform
 
-FlyTicket is a comprehensive, full-stack airline reservation and management web application. It provides a seamless experience for passengers to search for flights, select seats, and book tickets, while offering airline administrators a robust dashboard to manage flight schedules and monitor overall system operations.
+[![Nuxt 3](https://img.shields.io/badge/Frontend-Nuxt%203%20%2F%20Vue%203-00DC82.svg?logo=nuxtdotjs&logoColor=white)](https://nuxt.com/)
+[![Tailwind CSS](https://img.shields.io/badge/Styling-Tailwind%20CSS-38B2AC.svg?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Node.js](https://img.shields.io/badge/Backend-Node.js-green.svg?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Express](https://img.shields.io/badge/API-Express.js-black.svg?logo=express&logoColor=white)](https://expressjs.com/)
+[![MongoDB](https://img.shields.io/badge/Database-MongoDB-47A248.svg?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
 
-## ✨ Key Features
+FlyTicket is a full-stack, enterprise-grade airline booking and flight operations platform. Engineered with **Nuxt 3, Express, and MongoDB**, it delivers a booking flow for passengers (interactive seat picking, PNR tracking, simulated checkout) paired with a flight administration and scheduling console featuring automated **runway traffic collision validation** and **Haversine geospatial flight duration enforcement**.
 
-### For Passengers (Customer Facing)
+---
 
-- **Smart Flight Search:** Find flights by origin, destination, and date (supports both one-way and round-trip modes).
-- **Interactive Seat Selection:** Visual seat map for picking available seats according to aircraft layout.
-- **Multilingual Support:** Fully localized (i18n integration) in English and Turkish.
-- **Ticket Management (PNR):** Look up e-tickets and detailed flight summaries easily using PNR codes and surnames.
-- **Simulated Payment Checkout:** Streamlined billing step processing standard passenger details.
-- **Responsive Design:** Mobile-friendly, modern UI built with Tailwind CSS.
+## ✨ Features
 
-### For Administrators
+### 👤 Passenger Experience (Client Portal)
+- **🔍 Smart Flight Search:** One-way and round-trip route discovery across 81 domestic cities with real-time seat availability checks.
+- **💺 Interactive Visual Seat Map:** Real-time seat allocation indicating occupied, available, and premium cabin seats according to aircraft fuselage layout.
+- **🎫 PNR Reservation Tracking:** Instant e-ticket verification and itinerary lookups using Passenger Name Record (PNR) codes and traveler surnames.
+- **💳 Simulated Checkout:** Step-by-step passenger information, baggage add-ons, and payment settlement simulation.
+- **🌐 Internationalization (i18n):** Multi-language UI support (English and Turkish).
 
-- **Secured Admin Dashboard:** Protected portal for authorized personnel.
-- **Advanced Flight Management:** Create, update, and delete flight records.
-- **Strict Scheduling Validation:** Automated safeguards that prevent impossible or overlapping schedules:
-  - Haversine formula calculates actual distance to enforce logical minimum/maximum flight durations.
-  - Airport runway traffic checks (blocks multiple take-offs/landings strictly within tight minute windows).
-- **Booking Overviews:** Real-time visibility of passenger and seat capacities.
+### 🛠️ Airline Operations & Administration (`/admin`)
+- **📊 Operations Dashboard:** Visual metrics tracking active routes, daily departures, and seat load factors.
+- **📐 Haversine Distance & Duration Safeguard:** Employs the Haversine formula to compute great-circle distance between airport GPS coordinates, mathematically preventing unrealistic flight duration inputs:
+  $$d = 2r \arcsin \left( \sqrt{\sin^2\left(\frac{\Delta \phi}{2}\right) + \cos(\phi_1)\cos(\phi_2)\sin^2\left(\frac{\Delta \lambda}{2}\right)} \right)$$
+- **🚦 Runway Traffic Conflict Prevention:** Automated validation blocking multiple scheduled departures or arrivals at the same airport within strict safety buffer windows.
+- **📋 Fleet & Route Management:** Complete CRUD controls over flights, ticket classes, and pricing tiers.
+
+---
+
+## 🏗️ System Architecture
+
+```
+                 Nuxt 3 Frontend (Client & SSR)
+                                │
+                        RESTful JSON API
+                                ▼
+              Express.js Backend Service (:5000)
+    ┌───────────────────────────┼───────────────────────────┐
+    ▼                           ▼                           ▼
+Flight Management           Booking & PNR            Safety Guard Engine
+- Dynamic scheduling       - Seat allocation         - Haversine Distance
+- Seat state updates       - Ticket issuance         - Runway Concurrency
+    └───────────────────────────┬───────────────────────────┘
+                                ▼
+                    MongoDB Database (Mongoose)
+```
+
+---
 
 ## 🛠️ Technology Stack
 
-**Frontend:**
+| Domain | Technologies |
+|---|---|
+| **Frontend Framework** | Vue.js 3, Nuxt 3 (SSR & Hydration) |
+| **Design System** | Tailwind CSS, Lucide Icons |
+| **Backend Framework** | Node.js, Express.js |
+| **Database & Modeling** | MongoDB, Mongoose ODM |
+| **Security & Auth** | JSON Web Tokens (JWT), Bcrypt password hashing |
+| **Utilities** | Haversine Formula, UUID PNR Generator, Nodemailer |
 
-- Vue.js 3
-- Nuxt 3 (SSR & Routing)
-- Tailwind CSS
+---
 
-**Backend:**
+## 📂 Project Structure
 
-- Node.js
-- Express.js
-- MongoDB (with Mongoose modeling)
+```
+FlyTicket/
+├── flyticket-backend/       # Express.js REST API
+│   ├── src/                 # Controllers, Mongoose models, and route endpoints
+│   ├── seed.js              # Database initialization & simulation script
+│   ├── server.js            # Express application bootstrap
+│   └── package.json
+├── flyticket-frontend/      # Nuxt 3 Client Application
+│   ├── app/                 # Vue pages, components, layouts, and composables
+│   ├── public/              # Static media assets
+│   ├── nuxt.config.ts       # Nuxt configuration & modules
+│   ├── tailwind.config.js   # Custom Tailwind design tokens
+│   └── package.json
+└── README.md                # Comprehensive documentation
+```
 
-## 🚀 Installation & Setup
+---
+
+## 🚀 Quickstart & Installation
 
 ### Prerequisites
+- Node.js (v18 or higher)
+- MongoDB instance running locally or via MongoDB Atlas
 
-- Node.js (v18 or higher recommended)
-- MongoDB (Running locally or hosted via MongoDB Atlas)
-
-### 1. Backend Setup
-
-Open a terminal, navigate to the backend directory, and install dependencies:
-
+### 1. Backend Setup & Seed Data
 ```bash
 cd flyticket-backend
 npm install
-```
 
-Ensure your MongoDB instance is running. Create a `.env` file in `flyticket-backend` if required (or configure within `db.js`), typically containing:
-
-```env
-PORT=5000
-MONGO_URI=mongodb://127.0.0.1:27017/flyticket
-```
-
-**Database Initialization (Important):**
-Before starting the server, populate the database with cities, an admin user, and automatically generated flights for testing:
-
-```bash
+# Seed the database with 81 cities, admin user, and 400+ simulated flights:
 npm run seed
-```
 
-_(Note: This command safely clears old data, injects 81 Turkish cities, creates the admin account, and schedules 400+ simulated flights for June 2026)._
-
-Start the backend server:
-
-```bash
+# Start development API server:
 npm run dev
-# or: npm start
-# The backend should be running on http://localhost:5000
+# Server running at http://localhost:5000
 ```
 
 ### 2. Frontend Setup
-
-Open a new terminal window, navigate to the frontend directory, and install dependencies:
-
 ```bash
-cd flyticket-frontend
+cd ../flyticket-frontend
 npm install
-```
 
-Start the Nuxt development server:
-
-```bash
+# Start Nuxt development server:
 npm run dev
+# Web application available at http://localhost:3000
 ```
 
-Once compiled, the application will be available at `http://localhost:3000`.
+---
 
-## 🔐 Admin Access
+## 🔐 Administrative Access
 
-To access the administrative dashboard, navigate to the `/admin` route or access it via the login prompt using your registered admin credentials.
-
-**Default Testing Credentials:**
-
-- **Username:** `admin@gmail.com`
+Navigate to `http://localhost:3000/admin` to access the operations dashboard:
+- **Email:** `admin@gmail.com`
 - **Password:** `admin`
 
-_(These credentials are automatically created when you run the `npm run seed` command as instructed in the Backend Setup)._
+*(Seed credentials generated automatically by `npm run seed`. Replace credentials before any production deployment).*
 
-_(Ensure default test accounts are deleted or updated securely before any production deployment)._
+---
